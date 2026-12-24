@@ -1,5 +1,5 @@
 // 奶蛙版约会邀请配置（占位版独立站点）
-// 固定称呼为【对方名字】，打开后跳过填名字，直接进入提问页。
+// 固定称呼为 hbr，打开后跳过填名字，直接进入提问页。
 const SHARED_CONFIG = {
   invitationId: "naiwa-date-20261223",
   // 通知反馈：下面三种任选其一填好即可，都留空时页面走「复制回复」本地兜底，对方复制后贴回给你。
@@ -86,5 +86,5 @@ const SHARED_CONFIG = {
 window.CONFIG = Object.assign({}, SHARED_CONFIG, {
   variant: "placeholder",
   askName: false,
-  recipientName: "【对方名字】",
+  recipientName: "hbr",
 });
