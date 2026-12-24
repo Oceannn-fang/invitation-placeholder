@@ -148,8 +148,8 @@
   const askPic = $("#askPic");
   const askInitialNode = askPic.firstElementChild;
   let askPhase = "smile";
-  const preload = ["gifs/naiwa-ask-no-1.webp", "gifs/naiwa-ask-no-2.webp", "gifs/naiwa-ask-no-3.gif"];
-  // 第一次真的点「不要」时再加载变脸素材，首屏不提前拉 2.6 MB 的 GIF
+  const preload = ["gifs/naiwa-ask-no-1.webp", "gifs/naiwa-ask-no-2.webp", "gifs/naiwa-ask-no-3-opt.webp"];
+  // 第一次真的点「不要」时再加载变脸素材，首屏不提前拉大图
   let noAssetsWarmed = false;
   function warmNoAssets() {
     if (noAssetsWarmed) return;
@@ -173,6 +173,23 @@
     img.addEventListener("error", () => restoreAskImage());
     askPic.replaceChildren(img);
   }
+  // 首屏渲染完成后预取后续步骤的图片（先提问图，其余空闲时再拉），减少切页等待
+  const prefetchList = new Set(
+    Object.values(C.images).map((x) => x.url).filter(Boolean)
+  );
+  document.querySelectorAll("img.mini-mascot, img.ticket-corner").forEach((im) => {
+    const src = im.getAttribute("src");
+    if (src) prefetchList.add(src);
+  });
+  const prefetch = (src) => { const im = new Image(); im.decoding = "async"; im.src = src; };
+  window.addEventListener("load", () => {
+    const askUrl = C.images.ask && C.images.ask.url;
+    if (askUrl) setTimeout(() => prefetch(askUrl), 150);
+    const rest = Array.from(prefetchList).filter((u) => u !== askUrl);
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
+    idle(() => rest.forEach(prefetch));
+  }, { once: true });
+
   const loadGifs = (id) => document.querySelectorAll(`[data-step="${id}"] .gg-wrap`).forEach((w) => w.load());
   loadGifs("open");
 

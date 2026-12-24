@@ -18,15 +18,16 @@ const SHARED_CONFIG = {
   theme: "blush", // 在 style.css 中已改成奶油黄 + 草莓粉 + 奶白
   effect: "hearts", // confetti | hearts | stars | balloons | snow | roses
 
-  // 七个主图位（素材均来自本地 gifs/，不热链；统一用 PNG/GIF/WebP，避免 webm 视频在微信内置浏览器无法播放）
+  // 七个主图位（素材均来自本地 gifs/，不热链；统一用 WebP，避免 webm 视频在微信内置浏览器无法播放）
+  // 大 GIF 已转成 24fps 动图 WebP（-opt.webp），体积更小、播放更流畅；原 GIF 保留未删除
   images: {
     open:    { url: "gifs/naiwa-open-phone.webp" },
-    ask:     { url: "gifs/naiwa-ask-stare.gif" },
-    sad:     { url: "gifs/naiwa-sad.png" },
-    happy:   { url: "gifs/naiwa-happy-wave.gif" },
-    note:    { url: "gifs/naiwa-ticket.png" },
-    success: { url: "gifs/naiwa-success.png" },
-    forced:  { url: "gifs/naiwa-mustgo.gif" },
+    ask:     { url: "gifs/naiwa-ask-stare-opt.webp" },
+    sad:     { url: "gifs/naiwa-sad-opt.webp" },
+    happy:   { url: "gifs/naiwa-happy-wave-opt.webp" },
+    note:    { url: "gifs/naiwa-ticket-opt.webp" },
+    success: { url: "gifs/naiwa-success-opt.webp" },
+    forced:  { url: "gifs/naiwa-mustgo-opt.webp" },
   },
 
   sadText: "真的不和奶蛙一起出去吗……",
