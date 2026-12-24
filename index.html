@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>奶蛙的一封小邀请</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="giphy/giphy.css">
+</head>
+<body>
+<main>
+  <!-- 1. 开场票据 -->
+  <section class="card ticket" data-step="open">
+    <p class="label">一封小邀请</p>
+    <h1 data-open-title></h1>
+    <p class="sub">奶蛙想和你见一面。</p>
+    <div class="dash"><span class="notch l"></span><span class="notch r"></span></div>
+    <figure class="pic" data-img="open"></figure>
+    <button class="btn primary" data-go="ask">打开看看</button>
+  </section>
+
+  <!-- 通用版：先问称呼（占位版跳过此页） -->
+  <section class="card" data-step="name" hidden>
+    <p class="label">先认识一下</p>
+    <div class="mini-head">
+      <img class="mini-mascot" src="gifs/naiwa-ask-smile.png" alt="" width="112" height="112" loading="lazy" decoding="async">
+      <h2>怎么称呼你呀？</h2>
+    </div>
+    <p class="sub">告诉奶蛙你的名字，奶蛙好记在心里。</p>
+    <label class="field">你的名字
+      <input id="nameInput" type="text" maxlength="20" placeholder="输入你的名字或昵称" autocomplete="nickname">
+    </label>
+    <p class="err" id="nameErr" role="alert"></p>
+    <button class="btn primary" id="nameNext">告诉奶蛙</button>
+  </section>
+
+  <!-- 2. 提问 -->
+  <section class="card" data-step="ask" hidden>
+    <h2 data-ask-title></h2>
+    <figure class="pic ask-pic" data-img="ask" id="askPic"></figure>
+    <p class="msg" id="noMsg" aria-live="polite"></p>
+    <div class="yesno" id="yesno">
+      <button class="btn primary yes-btn" id="yes">愿意呀</button>
+      <button class="btn ghost no-btn" id="no" type="button" aria-label="不要">不要</button>
+    </div>
+    <p class="hint" id="noHint" aria-live="polite"></p>
+  </section>
+
+  <!-- 难过 -->
+  <section class="card" data-step="sad" hidden>
+    <figure class="pic" data-img="sad"></figure>
+    <h2 id="sadText"></h2>
+    <button class="btn primary" id="tryAgain">再想想 🥺</button>
+  </section>
+
+  <!-- 拒绝无效 -->
+  <section class="card" data-step="forced" hidden>
+    <figure class="pic" data-img="forced"></figure>
+    <h2>你没法拒绝啦，不去也得去！</h2>
+    <p class="sub">奶蛙已经认定你了，这次约会逃不掉咯。</p>
+    <button class="btn primary" id="forcedNext">认命吧，我去</button>
+  </section>
+
+  <!-- 3. 愿意 -->
+  <section class="card" data-step="happy" hidden>
+    <figure class="pic" data-img="happy"></figure>
+    <h2>好耶！奶蛙开心到转圈</h2>
+    <button class="btn primary" data-go="date">来定计划吧</button>
+  </section>
+
+  <!-- 计划：日期问卷 -->
+  <section class="card" data-step="date" hidden>
+    <p class="label" data-n></p>
+    <div class="mini-head">
+      <img class="mini-mascot" src="gifs/naiwa-thinking-2.gif" alt="" width="112" height="112" loading="lazy" decoding="async">
+      <h2>哪天方便？你来定</h2>
+    </div>
+    <p class="sub">先在日历选个日期，再直接选具体时间。</p>
+    <label class="field">日期
+      <input id="dateInput" type="date">
+    </label>
+    <label class="field">具体时间
+      <input id="timeInput" type="time">
+    </label>
+    <p class="err" id="dateErr" role="alert"></p>
+    <div class="nav"><button class="btn ghost" data-go="happy">返回</button><button class="btn primary" id="dateNext">下一步</button></div>
+  </section>
+
+  <!-- 活动（多选），勾选美食相关活动后才会进入推荐页 -->
+  <section class="card" data-step="activity" hidden>
+    <p class="label" data-n></p>
+    <div class="mini-head">
+      <img class="mini-mascot" src="gifs/naiwa-ask-smile.png" alt="" width="112" height="112" loading="lazy" decoding="async">
+      <h2>想一起做点什么？</h2>
+    </div>
+    <p class="sub">可以多选；吃或喝酒后，下一步可挑偏好。</p>
+    <div class="opts chips" id="acts" role="group" aria-label="活动"></div>
+    <div class="grp">
+      <h3 id="placeTitle"></h3>
+      <div class="opts chips" id="placeOpts" role="radiogroup"></div>
+    </div>
+    <p class="err" id="actErr" role="alert"></p>
+    <div class="nav"><button class="btn ghost" id="actBack">返回</button><button class="btn primary" id="actNext">下一步</button></div>
+  </section>
+
+  <!-- 第 3 步：想吃什么 / 想喝什么（选了吃或喝酒才出现） -->
+  <section class="card" data-step="food" hidden>
+    <p class="label" data-n></p>
+    <div class="mini-head">
+      <img class="mini-mascot round" src="gifs/naiwa-thinking.gif" alt="" width="96" height="96" loading="lazy" decoding="async">
+      <h2 id="foodTitle">想吃什么类型的？</h2>
+    </div>
+    <p class="sub" id="foodSub">可以多选；挑个大概方向，具体吃什么奶蛙来安排。</p>
+    <div class="grp" id="foodGroup"><h3>想吃的类型</h3><div class="opts chips" id="foodPicks"></div></div>
+    <div class="grp" id="drinkGroup"><h3 id="drinkTitle">想喝的（可不选）</h3><div class="opts chips" id="drinks"></div></div>
+    <label class="field"><span id="customLabel">还想吃别的？写给奶蛙</span>
+      <input id="customFood" type="text" maxlength="200" placeholder="比如：想吃那家新开的甜品店">
+    </label>
+    <div class="nav"><button class="btn ghost" id="foodBack">返回</button><button class="btn primary" id="foodNext">下一步</button></div>
+  </section>
+
+  <section class="card" data-step="note" hidden>
+    <p class="label" data-n></p>
+    <h2>有什么想提前告诉奶蛙的吗？</h2>
+    <p class="sub">忌口、想去的店都可以写，不写也行。</p>
+    <figure class="pic note-pic" data-img="note"></figure>
+    <label class="field">给奶蛙留句话（可不填）
+      <textarea id="note" rows="3" maxlength="1000" placeholder="比如：不吃香菜、想去那家新开的店……"></textarea>
+    </label>
+    <div class="nav"><button class="btn ghost" id="noteBack">返回</button><button class="btn primary" id="toReview">看看安排</button></div>
+  </section>
+
+  <!-- 确认 + 成功 -->
+  <section class="card" data-step="review" hidden>
+    <div class="mini-head">
+      <img class="mini-mascot" src="gifs/naiwa-confirm.png" alt="" width="112" height="112" loading="lazy" decoding="async">
+      <h2>就这么定啦？检查一下，没问题就发给我</h2>
+    </div>
+    <dl class="sum" id="reviewList"></dl>
+    <p class="err" id="sendErr" role="alert"></p>
+    <div class="nav"><button class="btn ghost" data-go="note">修改一下</button><button class="btn primary" id="send">发给我</button></div>
+  </section>
+
+  <section class="card success-card" data-step="success" hidden>
+    <img class="ticket-corner" src="gifs/naiwa-ticket.png" alt="" width="92" height="97" loading="lazy" decoding="async">
+    <figure class="pic" data-img="success"></figure>
+    <h2 id="successTitle">收到啦！奶蛙已经在数日子了，到时候见</h2>
+    <dl class="sum" id="finalList"></dl>
+    <div class="success-actions">
+      <a class="btn primary" id="ics" hidden>添加到日历（.ics）</a>
+      <button class="btn ghost" id="copyResult" type="button">复制结果</button>
+    </div>
+    <p class="hint" id="copyHint" aria-live="polite"></p>
+  </section>
+
+</main>
+<div id="confetti" aria-hidden="true"></div>
+<script src="giphy-env.js"></script>
+<script src="giphy/giphy-core.js"></script>
+<script src="giphy/giphy-attribution.js"></script>
+<script src="giphy/giphy-fallback.js"></script>
+<script src="giphy/giphy-gif.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
