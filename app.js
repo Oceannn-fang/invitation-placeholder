@@ -136,25 +136,39 @@
   const G = window.Giphy;
   const unavailable = (f) => G && f.replaceChildren(G.GiphyFallback());
   document.querySelectorAll("[data-img]").forEach((f) => {
-    const page = f.dataset.img, { url, giphy, hide } = C.images[page];
+    const page = f.dataset.img, { url, giphy, hide, poster } = C.images[page];
     const fail = function () { this.remove(); unavailable(f); };
     if (giphy && G) f.replaceWith(G.GiphyGif(giphy));
     else if (!url && hide) f.remove();
     else if (!url) { f.classList.add("gif-placeholder"); f.textContent = "Placeholder for your GIF"; }
     else if (/\.(mp4|webm)(\?|$)/i.test(url)) {
       f.append(el("video", { src: url, autoplay: true, loop: true, muted: true, playsInline: true, onerror: fail }));
-    } else f.append(el("img", { src: url, alt: "", loading: "lazy", decoding: "async", onerror: fail }));
+    } else {
+      const img = el("img", { alt: "", loading: page === "ask" ? "eager" : "lazy", decoding: "async" });
+      img.addEventListener("error", fail);
+      if (poster) {
+        // 先显示静态首帧，动图完整加载后再替换，避免加载过程中动画卡顿
+        img.src = poster;
+        const pre = new Image();
+        pre.decoding = "async";
+        pre.onload = () => { if (img.isConnected) img.src = url; };
+        pre.onerror = () => { img.src = url; };
+        pre.src = url;
+      } else img.src = url;
+      f.append(img);
+    }
   });
   const askPic = $("#askPic");
   const askInitialNode = askPic.firstElementChild;
   let askPhase = "smile";
-  const preload = ["gifs/naiwa-ask-no-1.webp", "gifs/naiwa-ask-no-2.webp", "gifs/naiwa-ask-no-3-opt.webp"];
+  const preload = ["gifs/naiwa-ask-no-1.webp", "gifs/naiwa-ask-no-2.webp", "gifs/naiwa-ask-no-3-min.webp"];
+  const no3Poster = "gifs/naiwa-ask-no-3-poster.webp";
   // 第一次真的点「不要」时再加载变脸素材，首屏不提前拉大图
   let noAssetsWarmed = false;
   function warmNoAssets() {
     if (noAssetsWarmed) return;
     noAssetsWarmed = true;
-    preload.forEach((src) => { const img = new Image(); img.src = src; });
+    preload.forEach((src) => { const img = new Image(); img.decoding = "async"; img.src = src; });
   }
 
   function restoreAskImage() {
@@ -169,26 +183,29 @@
     const src = phase === "ask1" ? preload[0] : phase === "ask2" ? preload[1] : preload[2];
     if (askPhase === phase) return;
     askPhase = phase;
-    const img = el("img", { src, alt: "" });
+    const img = el("img", { src: phase === "ask3" ? no3Poster : src, alt: "" });
     img.addEventListener("error", () => restoreAskImage());
+    if (phase === "ask3") {
+      const pre = new Image();
+      pre.decoding = "async";
+      pre.onload = () => { if (img.isConnected) img.src = src; };
+      pre.onerror = () => { img.src = src; };
+      pre.src = src;
+    }
     askPic.replaceChildren(img);
   }
-  // 首屏渲染完成后预取后续步骤的图片（先提问图，其余空闲时再拉），减少切页等待
-  const prefetchList = new Set(
-    Object.values(C.images).map((x) => x.url).filter(Boolean)
-  );
+
+  // 页面脚本执行后立刻预取后续步骤的小图和静态图，不等 load / 空闲，减少切页等待
+  const prefetchList = new Set();
+  Object.values(C.images).forEach((x) => {
+    if (x.url && !x.poster) prefetchList.add(x.url);
+    if (x.poster) prefetchList.add(x.poster);
+  });
   document.querySelectorAll("img.mini-mascot, img.ticket-corner").forEach((im) => {
     const src = im.getAttribute("src");
     if (src) prefetchList.add(src);
   });
-  const prefetch = (src) => { const im = new Image(); im.decoding = "async"; im.src = src; };
-  window.addEventListener("load", () => {
-    const askUrl = C.images.ask && C.images.ask.url;
-    if (askUrl) setTimeout(() => prefetch(askUrl), 150);
-    const rest = Array.from(prefetchList).filter((u) => u !== askUrl);
-    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
-    idle(() => rest.forEach(prefetch));
-  }, { once: true });
+  prefetchList.forEach((src) => { const im = new Image(); im.decoding = "async"; im.src = src; });
 
   const loadGifs = (id) => document.querySelectorAll(`[data-step="${id}"] .gg-wrap`).forEach((w) => w.load());
   loadGifs("open");

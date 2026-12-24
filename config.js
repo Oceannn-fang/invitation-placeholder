@@ -19,15 +19,15 @@ const SHARED_CONFIG = {
   effect: "hearts", // confetti | hearts | stars | balloons | snow | roses
 
   // 七个主图位（素材均来自本地 gifs/，不热链；统一用 WebP，避免 webm 视频在微信内置浏览器无法播放）
-  // 大 GIF 已转成 24fps 动图 WebP（-opt.webp），体积更小、播放更流畅；原 GIF 保留未删除
+  // 动图用 -min.webp（24fps、体积更小）；poster 是静态首帧，加载完成前先显示，避免边下边播卡顿
   images: {
     open:    { url: "gifs/naiwa-open-phone.webp" },
-    ask:     { url: "gifs/naiwa-ask-stare-opt.webp" },
+    ask:     { url: "gifs/naiwa-ask-stare-min.webp", poster: "gifs/naiwa-ask-stare-poster.webp" },
     sad:     { url: "gifs/naiwa-sad-opt.webp" },
-    happy:   { url: "gifs/naiwa-happy-wave-opt.webp" },
+    happy:   { url: "gifs/naiwa-happy-wave-min.webp", poster: "gifs/naiwa-happy-wave-poster.webp" },
     note:    { url: "gifs/naiwa-ticket-opt.webp" },
     success: { url: "gifs/naiwa-success-opt.webp" },
-    forced:  { url: "gifs/naiwa-mustgo-opt.webp" },
+    forced:  { url: "gifs/naiwa-mustgo-min.webp", poster: "gifs/naiwa-mustgo-poster.webp" },
   },
 
   sadText: "真的不和奶蛙一起出去吗……",
