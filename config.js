@@ -7,8 +7,8 @@ const SHARED_CONFIG = {
   // 2) Server酱 微信通知：打开 https://sct.ftqq.com 微信扫码，把拿到的 SendKey 填到 serverChanKey（免费每天 5 条）。
   // 3) Formspree：endpoint 填 https://formspree.io/f/xxxx（免费 50 条/月）。
   // notifyProvider 留空时按 web3formsKey > serverChanKey > endpoint 自动选；也可写死 "web3forms" | "serverchan" | "formspree"。
-  notifyProvider: "serverchan",
-  web3formsKey: "",
+  notifyProvider: "web3forms",
+  web3formsKey: "814bfbac-88d2-427b-9e46-1b4fc3b24fac",
   serverChanKey: "SCT508208TXzAvCVDmQa5vcLhSLAd6pfuO",
   endpoint: "https://formspree.io/f/【待填】",
   emailSubject: "奶蛙约会邀请有回复啦",
